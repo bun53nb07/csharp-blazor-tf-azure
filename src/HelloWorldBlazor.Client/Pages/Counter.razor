@@ -1,0 +1,86 @@
+@page "/counter"
+
+<PageTitle>Counter</PageTitle>
+
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card shadow-lg">
+                <div class="card-header bg-secondary text-white">
+                    <h3 class="mb-0">
+                        <span class="bi bi-plus-circle-fill me-2"></span>
+                        Counter Demo
+                    </h3>
+                </div>
+                <div class="card-body text-center py-5">
+                    <h1 class="display-1 mb-4">🔢</h1>
+                    <p class="lead mb-3">Current count:</p>
+                    <h2 class="display-3 text-primary mb-4">@currentCount</h2>
+                    
+                    <div class="d-grid gap-2">
+                        <button class="btn btn-primary btn-lg" @onclick="IncrementCount">
+                            <span class="bi bi-plus-lg me-2"></span>
+                            Click me
+                        </button>
+                        
+                        @if (currentCount > 0)
+                        {
+                            <button class="btn btn-outline-secondary" @onclick="ResetCount">
+                                <span class="bi bi-arrow-counterclockwise me-2"></span>
+                                Reset
+                            </button>
+                        }
+                    </div>
+                    
+                    @if (currentCount > 0)
+                    {
+                        <div class="mt-4">
+                            <div class="progress" style="height: 30px;">
+                                <div class="progress-bar progress-bar-striped progress-bar-animated" 
+                                     role="progressbar" 
+                                     style="width: @GetProgressPercentage()%"
+                                     aria-valuenow="@currentCount" 
+                                     aria-valuemin="0" 
+                                     aria-valuemax="10">
+                                    @currentCount / 10
+                                </div>
+                            </div>
+                        </div>
+                    }
+                    
+                    @if (currentCount >= 10)
+                    {
+                        <div class="alert alert-success mt-4" role="alert">
+                            <span class="bi bi-trophy-fill me-2"></span>
+                            Congratulations! You've reached 10 clicks!
+                        </div>
+                    }
+                </div>
+                <div class="card-footer text-muted text-center">
+                    <small>Classic Blazor counter example with enhanced UI</small>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@code {
+    private int currentCount = 0;
+
+    private void IncrementCount()
+    {
+        currentCount++;
+    }
+
+    private void ResetCount()
+    {
+        currentCount = 0;
+    }
+
+    private int GetProgressPercentage()
+    {
+        return Math.Min((currentCount * 100) / 10, 100);
+    }
+}
+
+<!-- Made with Bob -->

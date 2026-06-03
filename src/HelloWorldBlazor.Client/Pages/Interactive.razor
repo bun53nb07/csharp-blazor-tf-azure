@@ -1,0 +1,131 @@
+@page "/interactive"
+
+<PageTitle>Hello World - Interactive</PageTitle>
+
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card shadow-lg">
+                <div class="card-header bg-success text-white">
+                    <h3 class="mb-0">
+                        <span class="bi bi-pencil-fill me-2"></span>
+                        Interactive Hello World
+                    </h3>
+                </div>
+                <div class="card-body">
+                    <p class="lead mb-4">
+                        Enter your information to generate a personalized greeting!
+                    </p>
+                    
+                    <div class="mb-3">
+                        <label for="nameInput" class="form-label fw-bold">Your Name:</label>
+                        <input type="text" 
+                               class="form-control form-control-lg" 
+                               id="nameInput"
+                               @bind="name" 
+                               @bind:event="oninput"
+                               placeholder="Enter your name..." />
+                        @if (string.IsNullOrWhiteSpace(name))
+                        {
+                            <div class="form-text">Type your name to see it in the greeting</div>
+                        }
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="languageSelect" class="form-label fw-bold">Select Language:</label>
+                        <select class="form-select form-select-lg" id="languageSelect" @bind="selectedLanguage">
+                            <option value="en">🇬🇧 English</option>
+                            <option value="es">🇪🇸 Spanish</option>
+                            <option value="fr">🇫🇷 French</option>
+                            <option value="de">🇩🇪 German</option>
+                            <option value="it">🇮🇹 Italian</option>
+                            <option value="pt">🇵🇹 Portuguese</option>
+                            <option value="ja">🇯🇵 Japanese</option>
+                            <option value="zh">🇨🇳 Chinese</option>
+                        </select>
+                    </div>
+                    
+                    <button class="btn btn-success btn-lg w-100 mb-3" @onclick="GenerateGreeting">
+                        <span class="bi bi-magic me-2"></span>
+                        Generate Greeting
+                    </button>
+                    
+                    @if (!string.IsNullOrEmpty(greeting))
+                    {
+                        <div class="alert alert-success alert-dismissible fade show" role="alert">
+                            <h4 class="alert-heading">
+                                <span class="bi bi-check-circle-fill me-2"></span>
+                                @greeting
+                            </h4>
+                            <hr>
+                            <p class="mb-0">
+                                <strong>Language:</strong> @GetLanguageName(selectedLanguage)<br>
+                                <strong>Generated at:</strong> @timestamp.ToString("HH:mm:ss")
+                            </p>
+                            <button type="button" class="btn-close" @onclick="ClearGreeting"></button>
+                        </div>
+                    }
+                </div>
+                <div class="card-footer text-muted">
+                    <small>
+                        <span class="bi bi-info-circle me-1"></span>
+                        This demo uses client-side state management and two-way data binding
+                    </small>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@code {
+    private string name = string.Empty;
+    private string selectedLanguage = "en";
+    private string greeting = string.Empty;
+    private DateTime timestamp;
+
+    private static readonly Dictionary<string, string> Greetings = new()
+    {
+        { "en", "Hello" },
+        { "es", "Hola" },
+        { "fr", "Bonjour" },
+        { "de", "Hallo" },
+        { "it", "Ciao" },
+        { "pt", "Olá" },
+        { "ja", "こんにちは" },
+        { "zh", "你好" }
+    };
+
+    private static readonly Dictionary<string, string> LanguageNames = new()
+    {
+        { "en", "English" },
+        { "es", "Spanish" },
+        { "fr", "French" },
+        { "de", "German" },
+        { "it", "Italian" },
+        { "pt", "Portuguese" },
+        { "ja", "Japanese" },
+        { "zh", "Chinese" }
+    };
+
+    private void GenerateGreeting()
+    {
+        var greetingWord = Greetings[selectedLanguage];
+        greeting = string.IsNullOrWhiteSpace(name) 
+            ? $"{greetingWord}, World!" 
+            : $"{greetingWord}, {name}!";
+        
+        timestamp = DateTime.Now;
+    }
+
+    private void ClearGreeting()
+    {
+        greeting = string.Empty;
+    }
+
+    private string GetLanguageName(string code)
+    {
+        return LanguageNames.GetValueOrDefault(code, code);
+    }
+}
+
+<!-- Made with Bob -->

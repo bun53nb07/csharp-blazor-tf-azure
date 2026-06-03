@@ -1,0 +1,34 @@
+version: '3.8'
+
+services:
+  api:
+    build:
+      context: ./src
+      dockerfile: HelloWorldBlazor.Api/Dockerfile
+    container_name: helloworld-api
+    ports:
+      - "5001:80"
+      - "5002:443"
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Development
+      - ASPNETCORE_URLS=http://+:80
+    networks:
+      - helloworld-network
+
+  client:
+    build:
+      context: ./src
+      dockerfile: HelloWorldBlazor.Client/Dockerfile
+    container_name: helloworld-client
+    ports:
+      - "8080:80"
+    depends_on:
+      - api
+    networks:
+      - helloworld-network
+
+networks:
+  helloworld-network:
+    driver: bridge
+
+# Made with Bob

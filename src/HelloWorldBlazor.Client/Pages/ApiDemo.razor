@@ -1,0 +1,202 @@
+@page "/api-demo"
+@inject HelloWorldService HelloWorldService
+
+<PageTitle>Hello World - API Demo</PageTitle>
+
+<div class="container mt-5">
+    <div class="row">
+        <div class="col-md-12">
+            <div class="card shadow-lg mb-4">
+                <div class="card-header bg-info text-white">
+                    <h3 class="mb-0">
+                        <span class="bi bi-cloud-download-fill me-2"></span>
+                        API-Fetched Hello World
+                    </h3>
+                </div>
+                <div class="card-body">
+                    <p class="lead mb-4">
+                        Click the buttons below to fetch greetings from the ASP.NET Core API
+                    </p>
+                    
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-4">
+                            <button class="btn btn-primary w-100 btn-lg" @onclick="FetchBasicMessage" disabled="@isLoading">
+                                @if (isLoading && currentAction == "basic")
+                                {
+                                    <span class="spinner-border spinner-border-sm me-2"></span>
+                                }
+                                else
+                                {
+                                    <span class="bi bi-chat-left-text me-2"></span>
+                                }
+                                Basic Message
+                            </button>
+                        </div>
+                        
+                        <div class="col-md-4">
+                            <button class="btn btn-warning w-100 btn-lg" @onclick="FetchRandomMessage" disabled="@isLoading">
+                                @if (isLoading && currentAction == "random")
+                                {
+                                    <span class="spinner-border spinner-border-sm me-2"></span>
+                                }
+                                else
+                                {
+                                    <span class="bi bi-shuffle me-2"></span>
+                                }
+                                Random Language
+                            </button>
+                        </div>
+                        
+                        <div class="col-md-4">
+                            <button class="btn btn-success w-100 btn-lg" @onclick="FetchPersonalizedMessage" disabled="@isLoading">
+                                @if (isLoading && currentAction == "personalized")
+                                {
+                                    <span class="spinner-border spinner-border-sm me-2"></span>
+                                }
+                                else
+                                {
+                                    <span class="bi bi-person-fill me-2"></span>
+                                }
+                                Personalized
+                            </button>
+                        </div>
+                    </div>
+
+                    @if (errorMessage != null)
+                    {
+                        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                            <h5 class="alert-heading">
+                                <span class="bi bi-exclamation-triangle-fill me-2"></span>
+                                Error
+                            </h5>
+                            <p class="mb-0">@errorMessage</p>
+                            <button type="button" class="btn-close" @onclick="ClearError"></button>
+                        </div>
+                    }
+
+                    @if (message != null)
+                    {
+                        <div class="card border-info">
+                            <div class="card-header bg-light">
+                                <h5 class="mb-0">
+                                    <span class="bi bi-envelope-fill me-2"></span>
+                                    API Response
+                                </h5>
+                            </div>
+                            <div class="card-body">
+                                <h4 class="card-title text-info mb-3">@message.Message</h4>
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <p class="mb-2">
+                                            <strong>
+                                                <span class="bi bi-translate me-1"></span>
+                                                Language:
+                                            </strong> 
+                                            @message.Language.ToUpper()
+                                        </p>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <p class="mb-2">
+                                            <strong>
+                                                <span class="bi bi-clock me-1"></span>
+                                                Timestamp:
+                                            </strong> 
+                                            @message.Timestamp.ToString("yyyy-MM-dd HH:mm:ss")
+                                        </p>
+                                    </div>
+                                </div>
+                                @if (!string.IsNullOrEmpty(message.RecipientName))
+                                {
+                                    <p class="mb-0 mt-2">
+                                        <strong>
+                                            <span class="bi bi-person-badge me-1"></span>
+                                            Recipient:
+                                        </strong> 
+                                        @message.RecipientName
+                                    </p>
+                                }
+                            </div>
+                        </div>
+                    }
+                </div>
+                <div class="card-footer text-muted">
+                    <small>
+                        <span class="bi bi-info-circle me-1"></span>
+                        This demo fetches data from the API using HttpClient and displays loading states
+                    </small>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@code {
+    private HelloWorldMessage? message;
+    private string? errorMessage;
+    private bool isLoading = false;
+    private string currentAction = string.Empty;
+
+    private async Task FetchBasicMessage()
+    {
+        await ExecuteApiCall("basic", async () =>
+        {
+            message = await HelloWorldService.GetBasicMessageAsync();
+        });
+    }
+
+    private async Task FetchRandomMessage()
+    {
+        await ExecuteApiCall("random", async () =>
+        {
+            message = await HelloWorldService.GetRandomMessageAsync();
+        });
+    }
+
+    private async Task FetchPersonalizedMessage()
+    {
+        await ExecuteApiCall("personalized", async () =>
+        {
+            var request = new GreetingRequest
+            {
+                Name = "Blazor Developer",
+                Language = "en",
+                IncludeTimestamp = true
+            };
+            message = await HelloWorldService.GetPersonalizedMessageAsync(request);
+        });
+    }
+
+    private async Task ExecuteApiCall(string action, Func<Task> apiCall)
+    {
+        isLoading = true;
+        currentAction = action;
+        errorMessage = null;
+        
+        try
+        {
+            await apiCall();
+        }
+        catch (HttpRequestException ex)
+        {
+            errorMessage = $"Network error: {ex.Message}. Make sure the API is running.";
+            message = null;
+        }
+        catch (Exception ex)
+        {
+            errorMessage = $"Unexpected error: {ex.Message}";
+            message = null;
+        }
+        finally
+        {
+            isLoading = false;
+            currentAction = string.Empty;
+        }
+    }
+
+    private void ClearError()
+    {
+        errorMessage = null;
+    }
+}
+
+<!-- Made with Bob -->
